@@ -38,3 +38,34 @@ jobs:
     with:
       broker: rabbitmq
       packages: ./clients/rabbitmq/...
+
+  # This workflow is path-filtered and separate from ci.yml, so its failures
+  # were invisible to the handoff: the gate aggregates only the jobs handed to
+  # it by the workflow that calls it, and a red `rabbitmq / integration` sat
+  # next to a green `CI Success / CI Success` with no session ever opened.
+  # Observed on vinculum#357 (aws-sdk-go-v2) on 2026-11-28.
+  #
+  # Folding this file into ci.yml would have lost the path filter and started a
+  # broker on every pull request, so it calls the gate itself instead. Named
+  # distinctly on purpose: a second job called `CI Success` would publish a
+  # second check run under that name against the same commit, and a required
+  # status check is evaluated on the newest run bearing it.
+  #
+  # Deliberately NOT a required check. This workflow does not run at all when
+  # the path filter misses, and a required check that never reports blocks the
+  # pull request for ever.
+  #
+  # Only one session can result even when ci.yml fails on the same commit: the
+  # handoff serialises per pull request and dedupes on the head SHA.
+  integration-success:
+    name: Integration Success
+    if: always()
+    needs: [rabbitmq]
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+      id-token: write
+    uses: tsarna/ci-shared/.github/workflows/ci-gate.yml@85244f4e73be1b93e928818027f8dee55e4e8006 # v1.2.0
+    with:
+      needs: ${{ toJSON(needs) }}
