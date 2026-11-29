@@ -1114,8 +1114,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   also waited on an unanswered `basic.cancel`. With heartbeats on, shutdown
   waited for the heartbeat to time out. With heartbeats off, it waited
   forever. Shutdown now waits at most `close_timeout` (default `10s`) for the
-  connection close and for a connection setup still in progress. Requires
-  `vinculum-rabbitmq` v0.12.0 (tsarna/vinculum-rabbitmq#19).
+  connection close and for a connection setup still in progress, even against
+  a broker that keeps heartbeating. Requires `vinculum-rabbitmq` v0.12.1
+  (tsarna/vinculum-rabbitmq#19, tsarna/vinculum-rabbitmq#22).
 
 - **A `metric "gauge"` or `metric "counter"` whose first value is `0` is now
   exported instead of being silently absent.** Both are emulated on cumulative
