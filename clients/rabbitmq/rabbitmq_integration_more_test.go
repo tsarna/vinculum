@@ -305,7 +305,7 @@ func TestRMQ_Phase6_ReadOnlyDeclareDenied(t *testing.T) {
     queue      = %q
     subscriber = bus.main
     declare {
-      durable     = false
+      durable     = true
       auto_delete = true
     }
     binding "x.#" { exchange = "`+exInbound+`" }
@@ -334,7 +334,7 @@ func TestRMQ_Phase6_ReadOnlyConsumeAllowed(t *testing.T) {
 	queue := uniqueName("vinculum.test.roconsume")
 
 	// Admin pre-creates and binds the queue (the read-only user cannot).
-	_, err := admin.QueueDeclare(queue, false, false, false, false, nil)
+	_, err := admin.QueueDeclare(queue, true, false, false, false, nil)
 	require.NoError(t, err)
 	t.Cleanup(func() { _, _ = admin.QueueDelete(queue, false, false, false) })
 	require.NoError(t, admin.QueueBind(queue, "ro.#", exInbound, false, nil))
