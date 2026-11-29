@@ -610,7 +610,73 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   key: an `auth "custom"` action returning an object that sets it is now an error
   rather than having its value silently overwritten.
 
+- **`stale_after` on a `metric "gauge"`** puts a time limit on a series. A label
+  set not written within the window stops being reported, so a gauge that is
+  one-per-thing — per account, per device, per queue — stops asserting a value
+  for a thing that has gone away.
+
+  Without it, the series lives forever: the panel shows a stale truth and
+  `absent()` can never fire, because something *is* there. Anything that writes
+  the metric renews it, `set()` and `increment()` alike, so a window set to a
+  small multiple of whatever does the writing needs no bookkeeping in the VCL
+  at all:
+
+  ```hcl
+  metric "gauge" "sipaccount_registered" {
+      help        = "Whether each SIP account has a device registered"
+      label_names = ["account_id"]
+      stale_after = "12m"            # a 4m scrape loop
+  }
+  ```
+
+  A stale series is gone rather than hidden: `get()` reads `0`, and
+  `increment()` starts a fresh series from `0` instead of resuming the old
+  total. Writing the label set again brings it back. On a computed gauge the
+  window applies to the last *successful* poll, so an expression that has
+  started failing stops reporting a value that is no longer true.
+
+  It is deliberately a timeout rather than an explicit removal call: an exporter
+  that cleared and refilled its series would have a window, however short, in
+  which a collection could land on the empty map and export a gap. Ageing out
+  has no such race. One consequence is that going stale does not notify
+  watchers — expiry is not a write, and there is no moment at which it happens.
+  A `watch` holds the last value it was sent until the label set is written
+  again, and is then told of `0 → new`.
+
+  `stale_after` is gauge-only, and a configuration error on a `counter` or a
+  `histogram` rather than a silent no-op — a counter that vanished and restarted
+  would break `rate()`, and someone who asks for a series to be withdrawn and is
+  quietly ignored has a monitoring gap with nothing to show for it. On a
+  computed gauge it must also be longer than `computed_interval`: at a window no
+  longer than the interval, the value is always already expired by the time the
+  next poll could replace it, so the series would flap on every scrape.
+
 ### Changed
+
+- **A `metric "gauge"` is now an observable instrument, and reports a real
+  Gauge.** It used to be emulated on a `Float64UpDownCounter`: `set()` computed
+  the difference from the previous value and `Add`ed it. Every awkwardness
+  gauges had was downstream of that one choice.
+
+  The value a gauge holds is now its own, and the SDK reads it at collection.
+  Consequences:
+
+  - A series can end. Nothing could un-`Add` from a cumulative instrument, so
+    the best a departing thing could do was report 0 forever — a very different
+    claim from being gone. This is what `stale_after` (below) is built on.
+  - `set()` records the value, so a long-lived gauge no longer drifts by the
+    accumulated float error of a thousand deltas.
+  - The OTLP wire type is `Gauge` rather than `Sum{IsMonotonic:false,
+    Cumulative}`, and the emulation is no longer silently wrong under delta
+    temporality.
+
+  **A Prometheus scrape is unchanged** — the OTel→Prometheus bridge renders a
+  non-monotonic Sum and a Gauge identically, which is asserted by test — so
+  dashboards and alerts reading one through `server "metrics"` need no changes.
+  An OTLP-native consumer does see the new type. A computed gauge (one with
+  `value = ...`) changes the same way, so that `metric "gauge"` is one wire
+  type either way; its write no longer happens inside the poll span, so it can
+  no longer carry an exemplar.
 
 - **Searching the reference ranks an exact name first.** In `vinculum man -k`,
   the REPL's `:apropos` and the new `man::apropos`, a name that is exactly a
@@ -879,6 +945,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   skew, audience mismatch, unknown signing keys, malformed and absent bearer tokens, the
   explicit `jwks_url` path that skips discovery, and the config errors above.
 
+- **The nine cty helper libraries are now one module, `github.com/tsarna/ctyx`.**
+  `rich-cty-types`, `go2cty2go`, `rand-cty-funcs`, `url-cty-funcs`,
+  `bytes-cty-type`, `time-cty-funcs`, `sqid-cty-funcs`, `geo-cty-funcs` and
+  `barcode-cty-func` were nine repositories and nine modules; they are now nine
+  packages of one, named for the package in each case — `ctyx/richcty`,
+  `ctyx/go2cty2go`, `ctyx/randcty`, and so on. Package names and contents are
+  unchanged, so this is import paths and `go.mod`: nine `require` lines become
+  one.
+
+  Nothing in VCL changes. No type name, function name, namespace or `ctx` field
+  is affected — the functy type registry names types `url`, `bytes`, `time`,
+  `duration`, `geopoint` and so on, none of which was ever derived from an
+  import path. The one piece of user-visible text that moves is the filename
+  each package reports for its embedded functy externs, which appears in
+  extern-collision diagnostics: `rich-cty-types/externs.cty` is now
+  `ctyx/richcty/externs.cty`.
+
+  `vinculum-fsm` v0.9.0 and `hcl-jqfunc` v0.1.5 move with it, and must: a module
+  path change makes the old and new copies of a package distinct types, and
+  `richcty.Watchable` is `Watch(w Watcher)` / `Unwatch(w Watcher)`, whose
+  `Watcher` is package-local. An fsm built against the old `rich-cty-types`
+  compiles perfectly against a migrated vinculum and then fails at runtime with
+  `value of type fsm is not watchable`.
+
+  Why: a single `go-cty` bump used to cost nine Renovate pull requests, nine
+  tag-and-release cycles and nine `require` bumps here, in dependency order,
+  because `barcode-cty-func` → `bytes-cty-type` → `rich-cty-types` forbade doing
+  them in parallel. It is now one of each.
+
 ### Removed
 
 - **`bus.main` is no longer implicit. Every bus is declared.** A configuration
@@ -1003,6 +1098,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
   Requires `vinculum-bus` v0.21.0, `vinculum-redis` v0.9.1, `vinculum-sqs`
   v0.7.1 and `vinculum-kafka` v0.15.1.
+
+- **A `metric "gauge"` or `metric "counter"` whose first value is `0` is now
+  exported instead of being silently absent.** Both are emulated on cumulative
+  OpenTelemetry instruments by caching the previous value and adding the delta.
+  A first `set()` of `0` produced a delta of `0` against the zero-valued cache,
+  the `Add` was skipped, and the instrument never materialized the series at
+  all — so the metric was *missing* rather than zero.
+
+  That is the one distinction a zero-valued gauge exists to make, and losing it
+  breaks exactly the monitoring built on top of it: `== 0` alert rules never
+  fire, `sum()` panels read short, and `absent()` rules cannot tell "nothing is
+  registered" from "the exporter is dead". A gauge that reached `0` by going
+  `1 → 0` always worked, which made the failure look intermittent — only
+  entities that were `0` from the very first scrape vanished.
+
+  The first write for an attribute set now always reaches the instrument, even
+  when the delta is `0`. Counters stay monotonic: materializing at `0` adds
+  nothing and a later decrease is still ignored. `metric "gauge"` with a
+  `value` expression (computed gauges) had the same defect on its first poll
+  and is fixed with it.
+
+- **A `condition "counter"` no longer reports a count its state hasn't caught
+  up with.** `increment()` and `decrement()` updated the count and then, after
+  releasing the counter's lock, the state. A reader could see the count at
+  `preset` with the counter still `inactive`, and two concurrent calls could
+  reach the state in the opposite order to the count, leaving a non-latched
+  counter `active` below its preset (or `inactive` at it) until the next call.
+  The count and the state now change together. Watchers are still notified
+  after the lock is released, so a hook may call back into the counter.
+
+- **`env` no longer lets one variable shadow another** ([#268](https://github.com/tsarna/vinculum/issues/268)).
+  Names were rewritten into identifiers, so `A.B` and `A_B` both became
+  `env.A_B`, and the empty name, invalid bytes and the shell's `_` all became
+  `env._`. Whichever came last in the environment won. `env` is now a map of
+  strings keyed by the real names, so collisions cannot happen:
+  - `env.HOME`, `try(env.PORT, "8080")` and `lookup(env, "PORT", "8080")` work
+    as before. Any other name is read by index: `env["A.B"]`.
+  - Non-ASCII names such as `env.café` now resolve.
+  - On Windows, `=C:`-style entries keep their names.
+  - Reading an unset variable now fails with "Missing map element" rather
+    than "Unsupported attribute".
 
 - **Building a config without running it no longer reaches the network.** This
   affects `vinculum check`, and anything else that builds without starting.

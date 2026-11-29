@@ -6,7 +6,7 @@ import (
 	"slices"
 
 	"github.com/hashicorp/hcl/v2"
-	"github.com/tsarna/vinculum/hclutil"
+	"github.com/tsarna/ctyx/envcty"
 	"github.com/zclconf/go-cty/cty"
 	"github.com/zclconf/go-cty/cty/function"
 	"go.uber.org/zap"
@@ -91,7 +91,7 @@ name here is reported by the plugin, not by Vinculum.
 func vinitEvalContext() *hcl.EvalContext {
 	return &hcl.EvalContext{
 		Variables: map[string]cty.Value{
-			"env": hclutil.EnvObject(),
+			"env": envcty.Map(),
 		},
 		Functions: vinitStdlibFunctions(),
 	}
@@ -103,7 +103,7 @@ func vinitEvalContext() *hcl.EvalContext {
 //
 // The second group is what puts `try()` and `can()` here, and they belong here
 // more than anywhere else — `env` is the only namespace a .vinit has, and an
-// environment variable that is not set is not an attribute of it, so `try(env.X,
+// environment variable that is not set is not a key of it, so `try(env.X,
 // "")` is how a bootstrap block reads an optional one. The rest of the group
 // (typeof, cond, switch, error, assert) is pure and host-agnostic, which is what
 // makes it safe to evaluate before anything else exists.

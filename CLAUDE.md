@@ -111,7 +111,7 @@ functions/      Built-in HCL functions (log, stdlib, jq, diff, mcp_*, http, heal
                 parameter has to be faked with a variadic, which erases its name,
                 type, and default (health::status/failing's `probe`)
 repl/           Interactive REPL (serve -i)
-hclutil/        Shared HCL helpers (ContextObjectBuilder, capsule/ctx/auth/env/tracing)
+hclutil/        Shared HCL helpers (ContextObjectBuilder, capsule/ctx/auth/tracing)
 internal/       Internal-only helpers
   schemadoc/    Renders config.SchemaDocument as documentation: resolver
                 (topic path -> node), keyword search (apropos.go, behind
@@ -158,6 +158,7 @@ doc/            User-facing documentation
 | `github.com/hashicorp/hcl/v2/gohcl` | Decode HCL bodies into Go structs |
 | `github.com/zclconf/go-cty` | Type system for HCL expression evaluation |
 | `github.com/hashicorp/go-cty-funcs` | Standard library functions for cty |
+| `github.com/tsarna/ctyx` | cty extensions: rich capsule types and function sets (`richcty`, `go2cty2go`, `bytescty`, `urlcty`, `timecty`, `geocty`, `randcty`, `sqidcty`, `barcodecty`) |
 | `github.com/tsarna/vinculum-bus` | Core event bus (MQTT-style pub/sub) |
 | `github.com/tsarna/vinculum-vws` | Vinculum WebSocket protocol |
 | `github.com/tsarna/hcl-jqfunc` | JQ function support in HCL |
@@ -169,6 +170,7 @@ doc/            User-facing documentation
 | `github.com/spf13/cobra` | CLI |
 
 ### Related repos (also in `~/src/`)
+- `ctyx` — the cty extension packages (nine of them, one module)
 - `vinculum-bus` — the event bus library
 - `vinculum-vws` — the VWS WebSocket protocol library
 - `hcl-jqfunc` — HCL JQ function integration
@@ -366,8 +368,9 @@ population, so plugin-registered contributions are visible to the rest of
 
 Built in `vinitEvalContext()` in `config/vinit.go`:
 
-- `env.<NAME>` — via `hclutil.EnvObject()` (the canonical env-to-cty
-  helper, shared with the `ambient` package's `env` provider).
+- `env.<NAME>` — via `envcty.Map()` from `github.com/tsarna/ctyx/envcty`
+  (the canonical env-to-cty helper, shared with the `ambient` package's `env`
+  provider).
 - Stdlib functions — looked up by name (`"stdlib"`) in the
   `functionPlugins` registry. The stdlib FunctionPlugin's getter ignores
   its `*Config` argument so passing `nil` is safe.
@@ -509,8 +512,8 @@ for contexts.
 
 | VCL Type | Object type var | Capsule type var | Source |
 |---|---|---|---|
-| `bytes` | `bytescty.BytesObjectType` | `bytescty.BytesCapsuleType` | [github.com/tsarna/bytes-cty-type](https://github.com/tsarna/bytes-cty-type) (wired in `functions/bytes.go`) |
-| URL object | `urlcty.URLObjectType` | `urlcty.URLCapsuleType` | [github.com/tsarna/url-cty-funcs](https://github.com/tsarna/url-cty-funcs) |
+| `bytes` | `bytescty.BytesObjectType` | `bytescty.BytesCapsuleType` | [github.com/tsarna/ctyx/bytescty](https://github.com/tsarna/ctyx) (wired in `functions/bytes.go`) |
+| URL object | `urlcty.URLObjectType` | `urlcty.URLCapsuleType` | [github.com/tsarna/ctyx/urlcty](https://github.com/tsarna/ctyx) |
 
 **How to implement a new rich object type:**
 
