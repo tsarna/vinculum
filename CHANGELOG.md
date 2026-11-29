@@ -1085,6 +1085,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A failed settle of a received message is logged.** Settle points that
+  settle a message on the framework's behalf throw away the settle's result.
+  These include the end of a subscription's action, an async queue, and an
+  `fsm` transition. When an ack failed there, for example an XACK on a
+  connection a shutdown had already closed, the message stayed unsettled and
+  nothing was logged. The `client "redis_stream"`, `client "sqs_receiver"` and
+  `client "kafka"` receivers now log every such failure at Warn with the
+  broker's identifiers, verb and error. Kafka logs only a settle refused after
+  a rebalance, because its other failures were already logged
+  (tsarna/vinculum-bus#25). `client "rabbitmq"` follows in its next release.
+
+  Requires `vinculum-bus` v0.21.0, `vinculum-redis` v0.9.1, `vinculum-sqs`
+  v0.7.1 and `vinculum-kafka` v0.15.1.
+
 - **A `metric "gauge"` or `metric "counter"` whose first value is `0` is now
   exported instead of being silently absent.** Both are emulated on cumulative
   OpenTelemetry instruments by caching the previous value and adding the delta.
