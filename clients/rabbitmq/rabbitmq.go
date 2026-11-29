@@ -60,6 +60,15 @@ consume a queue and deliver what arrives to the bus or an action.`,
 			Hint:    cfg.HintDuration,
 			Default: "30s",
 		},
+		"close_timeout": {
+			Summary: "How long stopping the client waits on the broker.",
+			Doc: "Bounds the wait for the broker to acknowledge the connection close, " +
+				"and for a connection setup still in progress to finish. A broker that " +
+				"has stopped answering would otherwise hold shutdown until the heartbeat " +
+				"times out, or forever with heartbeats disabled.",
+			Hint:    cfg.HintDuration,
+			Default: "10s",
+		},
 		"on_connect":    cfg.OnConnectAttr,
 		"on_disconnect": cfg.OnDisconnectAttr,
 		"wire_format":   cfg.WireFormatAttr,
@@ -250,6 +259,7 @@ type RMQClientDefinition struct {
 	TLS               *cfg.TLSConfig           `hcl:"tls,block"`
 	Heartbeat         hcl.Expression           `hcl:"heartbeat,optional"`
 	ConnectionTimeout hcl.Expression           `hcl:"connection_timeout,optional"`
+	CloseTimeout      hcl.Expression           `hcl:"close_timeout,optional"`
 	Reconnect         *cfg.ReconnectDefinition `hcl:"reconnect,block"`
 	OnConnect         hcl.Expression           `hcl:"on_connect,optional"`
 	OnDisconnect      hcl.Expression           `hcl:"on_disconnect,optional"`
@@ -759,6 +769,22 @@ func process(config *cfg.Config, block *hcl.Block, remainingBody hcl.Body) (cfg.
 		connTimeout = d
 	}
 
+	closeTimeout := rmqclient.DefaultCloseTimeout
+	if cfg.IsExpressionProvided(def.CloseTimeout) {
+		d, dDiags := config.ParseDuration(def.CloseTimeout)
+		if dDiags.HasErrors() {
+			return nil, dDiags
+		}
+		if d <= 0 {
+			return nil, hcl.Diagnostics{{
+				Severity: hcl.DiagError,
+				Summary:  "rabbitmq: close_timeout must be positive",
+				Subject:  def.CloseTimeout.Range().Ptr(),
+			}}
+		}
+		closeTimeout = d
+	}
+
 	var username, password string
 	if def.Auth != nil {
 		username = def.Auth.Username
@@ -846,6 +872,7 @@ func process(config *cfg.Config, block *hcl.Block, remainingBody hcl.Body) (cfg.
 		Password:             password,
 		Heartbeat:            heartbeat,
 		ConnectionTimeout:    connTimeout,
+		CloseTimeout:         closeTimeout,
 		TLSClientConfig:      tlsCfg,
 		Logger:               config.Logger,
 		OnConnect:            onConnect,

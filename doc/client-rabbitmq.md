@@ -64,6 +64,7 @@ client "rabbitmq" "events" {
   # AMQP connection settings
   heartbeat          = "10s"   # AMQP heartbeat (default: 10s; "0s" disables — not recommended)
   connection_timeout = "30s"   # TCP dial + AMQP handshake timeout (default: 30s)
+  close_timeout      = "10s"   # how long shutdown waits on the broker (default: 10s)
 
   # Optional reconnect backoff
   reconnect {
@@ -102,6 +103,7 @@ does to a payload.
 | Attribute | Type | Required | Default | Description |
 |---|---|---|---|:---|
 | `brokers` | list (url) | yes |  | Broker URLs to connect to. |
+| `close_timeout` | expression (duration) |  | `10s` | How long stopping the client waits on the broker. |
 | `connection_timeout` | expression (duration) |  | `30s` | Deadline for establishing a connection. |
 | `disabled` | bool |  |  | Skip this block entirely. |
 | `heartbeat` | expression (duration) |  | `10s` | Interval between AMQP heartbeats. |
@@ -115,6 +117,10 @@ does to a payload.
 **`brokers`**
 
 For example `["amqp://guest:guest@rabbit:5672/"]`. Several are tried in order.
+
+**`close_timeout`**
+
+Bounds the wait for the broker to acknowledge the connection close, and for a connection setup still in progress to finish. A broker that has stopped answering would otherwise hold shutdown until the heartbeat times out, or forever with heartbeats disabled.
 
 **`connection_timeout`**
 

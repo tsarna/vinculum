@@ -177,6 +177,25 @@ func TestConfigParseDurationInvalidTypes(t *testing.T) {
 	}
 }
 
+func TestConfigParseDurationNull(t *testing.T) {
+	config := &Config{Logger: zap.NewNop(), evalCtx: &hcl.EvalContext{}}
+
+	for _, input := range []string{`true ? null : "5s"`, `true ? null : 5`, `null`} {
+		t.Run(input, func(t *testing.T) {
+			expr, diags := hclsyntax.ParseExpression([]byte(input), "test.hcl", hcl.Pos{Line: 1, Column: 1})
+			require.False(t, diags.HasErrors(), "%v", diags)
+
+			_, parseDiags := config.ParseDuration(expr)
+			require.True(t, parseDiags.HasErrors())
+			assert.Contains(t, parseDiags.Error(), "must not be null")
+
+			val, _ := expr.Value(nil)
+			_, err := ParseDurationFromValue(val)
+			assert.ErrorContains(t, err, "must not be null")
+		})
+	}
+}
+
 func TestConfigParseDurationCapsule(t *testing.T) {
 	logger := zap.NewNop()
 	cfg := &Config{
