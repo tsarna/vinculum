@@ -1181,6 +1181,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [#261](https://github.com/tsarna/vinculum/issues/261); pass `ctx` from hooks
   until it is fixed.
 
+- **An `fsm` event's `when` fires once per false-to-true edge when what it
+  watches changes on several goroutines at once.** The edge was read and then
+  written without synchronisation, on whichever goroutine changed the watched
+  value — the machine's own hook, a subscription, a trigger — so two changes at
+  once could both fire the event, or both miss it. The edge is now claimed in
+  one atomic step
+  ([#256](https://github.com/tsarna/vinculum/issues/256)).
+
 - **`on_error` on an `fsm` now sees `ctx.error` and `ctx.hook` when a
   transition hook fails.** It was evaluated against the context cached for the
   hook that failed, which had neither, so an `on_error` that read them failed —
