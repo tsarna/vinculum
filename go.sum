@@ -279,8 +279,8 @@ github.com/tsarna/vinculum-bus v0.21.0 h1:+mkS4JKdJO7eqcmyopds/9k99WksEh1CqFN1wf
 github.com/tsarna/vinculum-bus v0.21.0/go.mod h1:EdWejdsfipBy3Q65u8KONoWsGyJnJmHGfdRKn5Iz2yw=
 github.com/tsarna/vinculum-fsm v0.9.0 h1:TYggVr7l4QfRSfB3Aa6LRt9bSetXvHD32Bn6r3jvJug=
 github.com/tsarna/vinculum-fsm v0.9.0/go.mod h1:nKqng86jeb/8qrYOBpCFEUq0JwN+rhOjZZ9IfA1YvpM=
-github.com/tsarna/vinculum-kafka v0.15.1 h1:nzPa+4oePf2u/b6//1KUY8FqMgm39uBCTXYnPaoH9y8=
-github.com/tsarna/vinculum-kafka v0.15.1/go.mod h1:vQNVKeCwBg7+y0kGhYRgrybkpN8P0YetT09NPQZIZzg=
+github.com/tsarna/vinculum-kafka v0.15.1 h1:JnBEadTDJULCldthZsLS1m3b7A6AKmjtA+eeqTLCxq8=
+github.com/tsarna/vinculum-kafka v0.15.1/go.mod h1:Wc8C/GVr2mc9DxOt0BHHXDUxbzj/XREJrnuSL7MeduU=
 github.com/tsarna/vinculum-mqtt v0.12.1 h1:iWAp0SykMFtPGXLdOWk5nW5XHIu7KHdYY8BVupwECa8=
 github.com/tsarna/vinculum-mqtt v0.12.1/go.mod h1:DmGbIBUAubb1YFQ+wFkLpPN+HD3sPeJWwlZNxv0xUj4=
 github.com/tsarna/vinculum-rabbitmq v0.10.0 h1:iS0VAVul/wxf8mNirAo9lzKnrlhkXlVRUgpqMOfzCyo=
