@@ -285,8 +285,8 @@ github.com/tsarna/vinculum-mqtt v0.12.1 h1:iWAp0SykMFtPGXLdOWk5nW5XHIu7KHdYY8BVu
 github.com/tsarna/vinculum-mqtt v0.12.1/go.mod h1:DmGbIBUAubb1YFQ+wFkLpPN+HD3sPeJWwlZNxv0xUj4=
 github.com/tsarna/vinculum-rabbitmq v0.10.0 h1:iS0VAVul/wxf8mNirAo9lzKnrlhkXlVRUgpqMOfzCyo=
 github.com/tsarna/vinculum-rabbitmq v0.10.0/go.mod h1:TdWZPvtf8oWA2xjUKAeIevqGp6DHXXLMaKUOG2VcWZM=
-github.com/tsarna/vinculum-redis v0.9.0 h1:oxcKO3orOdxp7jWJ/0W7gC8oFxdY8u86nUxDuEEMUkw=
-github.com/tsarna/vinculum-redis v0.9.0/go.mod h1:m5CzpMF3F14JdsP3W0iGdAFgm2UrruZGXlRWMXXdFhs=
+github.com/tsarna/vinculum-redis v0.9.1 h1:tTsUcP7Df4kiPoqbY42VUUvPlI7tL3gvtDZPYu0Xde8=
+github.com/tsarna/vinculum-redis v0.9.1/go.mod h1:t3T3vF90r4GWh7ek4Yq02SFM7hUUkj9xXBC5MHj+Gwg=
 github.com/tsarna/vinculum-sns v0.3.0 h1:ZGlD0OiC6RqiemLPDkrq3EBoCSb8zaeAMz8vbjZwQy8=
 github.com/tsarna/vinculum-sns v0.3.0/go.mod h1:sumJOAQKwbBEtE9tnp/AHXDpXjsv2w+wWHkG32b+Joc=
 github.com/tsarna/vinculum-sqs v0.7.0 h1:adS6lqPFyvGVL8C7CX5FEscgPC+oD+lG8z9p96bk33k=
