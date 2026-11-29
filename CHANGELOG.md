@@ -1090,14 +1090,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   These include the end of a subscription's action, an async queue, and an
   `fsm` transition. When an ack failed there, for example an XACK on a
   connection a shutdown had already closed, the message stayed unsettled and
-  nothing was logged. The `client "redis_stream"`, `client "sqs_receiver"` and
-  `client "kafka"` receivers now log every such failure at Warn with the
-  broker's identifiers, verb and error. Kafka logs only a settle refused after
-  a rebalance, because its other failures were already logged
-  (tsarna/vinculum-bus#25). `client "rabbitmq"` follows in its next release.
+  nothing was logged. The `client "redis_stream"`, `client "sqs_receiver"`,
+  `client "kafka"` and `client "rabbitmq"` receivers now log every such failure
+  at Warn with the broker's identifiers, verb and error. Kafka logs only a
+  settle refused after a rebalance, because its other failures were already
+  logged (tsarna/vinculum-bus#25).
 
   Requires `vinculum-bus` v0.21.0, `vinculum-redis` v0.9.1, `vinculum-sqs`
-  v0.7.1 and `vinculum-kafka` v0.15.1.
+  v0.7.1, `vinculum-kafka` v0.15.1 and `vinculum-rabbitmq` v0.11.0.
+
+- **A `client "rabbitmq"` shuts down cleanly around a delivery in flight or a
+  channel recovery.** A delivery stuck behind a forced connection close could
+  hang shutdown, a drain that landed during a channel recovery or while a
+  receiver was starting could report itself clean while a consumer kept
+  running, and a channel recovery could finish, and log, after the client had
+  stopped. A channel that closed before its watcher started was never
+  recovered. Requires `vinculum-rabbitmq` v0.11.0.
 
 - **A `metric "gauge"` or `metric "counter"` whose first value is `0` is now
   exported instead of being silently absent.** Both are emulated on cumulative
