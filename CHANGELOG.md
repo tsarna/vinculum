@@ -1085,6 +1085,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **An `fsm` hook error is no longer recorded on the span of whatever sent the
+  event.** A guard, the `on_error` behind it, `on_event`, and `on_init` ran
+  without a span of the machine's own, so a failure in one of them could mark
+  an unrelated span as failed, such as the HTTP request that fed the machine.
+  With tracing configured, every event that runs a hook now gets an
+  `fsm.<name>/<event>` span, or `fsm.<name>/on_init`, and its hook errors are
+  recorded there. A guard now runs inside the span of the transition it
+  decides. Without tracing, hook errors are recorded on no span. Requires
+  `vinculum-fsm` v0.10.0 (tsarna/vinculum-fsm#26), which also fixes three
+  shutdown and startup races (tsarna/vinculum-fsm#22, #24, #25).
+
 - **A failed settle of a received message is logged.** Settle points that
   settle a message on the framework's behalf throw away the settle's result.
   These include the end of a subscription's action, an async queue, and an
