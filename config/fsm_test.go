@@ -2,6 +2,7 @@ package config
 
 import (
 	"context"
+	"sync"
 	"testing"
 	"time"
 
@@ -739,6 +740,75 @@ fsm "m" {
 	require.Eventually(t, func() bool { return mustState(t, inst) == "fired" },
 		2*time.Second, 5*time.Millisecond,
 		"the refused event never fired again, so its edge was consumed by a refusal")
+}
+
+// TestFsm_ReactiveEdgeFromConcurrentSetters makes the same `when` true from
+// several goroutines at once. Each Set runs the reactive callback on its own
+// goroutine, so the edge has to be claimed atomically: every round is one
+// false-to-true edge and must fire exactly one event.
+func TestFsm_ReactiveEdgeFromConcurrentSetters(t *testing.T) {
+	src := []byte(`
+var "go" {
+    value = false
+}
+
+fsm "m" {
+    initial    = "idle"
+    queue_size = 1024
+
+    state "idle" {}
+
+    event "fire" {
+        when = get(var.go)
+
+        transition "idle" "idle" {}
+    }
+}
+`)
+	cfg, diags := NewConfig().WithSources(src).WithLogger(zap.NewNop()).Build()
+	require.False(t, diags.HasErrors(), diags.Error())
+
+	inst, err := fsm.GetInstanceFromCapsule(cfg.CtyFsmMap["m"])
+	require.NoError(t, err)
+	goVar := varFromFsmCtxConfig(t, cfg, "go")
+
+	for _, s := range cfg.Startables {
+		require.NoError(t, s.Start())
+	}
+	t.Cleanup(func() {
+		for i := len(cfg.Stoppables) - 1; i >= 0; i-- {
+			cfg.Stoppables[i].Stop()
+		}
+	})
+
+	const rounds, setters = 100, 8
+	for range rounds {
+		start := make(chan struct{})
+		var wg sync.WaitGroup
+		for range setters {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				<-start
+				_, err := goVar.Set(context.Background(), []cty.Value{cty.True})
+				assert.NoError(t, err)
+			}()
+		}
+		close(start)
+		wg.Wait()
+
+		_, err := goVar.Set(context.Background(), []cty.Value{cty.False})
+		require.NoError(t, err)
+	}
+
+	count := func() int64 {
+		n, err := inst.Count(context.Background())
+		require.NoError(t, err)
+		return n
+	}
+	require.Eventually(t, func() bool { return count() >= rounds && inst.QueueDepth() == 0 },
+		2*time.Second, 5*time.Millisecond, "edges were lost: %d events for %d edges", count(), rounds)
+	assert.Equal(t, int64(rounds), count(), "each false-to-true edge must fire exactly one event")
 }
 
 func mustState(t *testing.T, inst *fsm.Instance) string {
