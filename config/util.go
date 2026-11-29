@@ -48,6 +48,15 @@ func (c *Config) ParseDuration(expr hcl.Expression) (time.Duration, hcl.Diagnost
 	if evalDiags.HasErrors() {
 		return 0, diags
 	}
+	if val.IsNull() {
+		diags = diags.Append(&hcl.Diagnostic{
+			Severity: hcl.DiagError,
+			Summary:  "Invalid duration",
+			Detail:   "Duration must not be null",
+			Subject:  expr.Range().Ptr(),
+		})
+		return 0, diags
+	}
 
 	// Handle different value types
 	switch val.Type() {
@@ -146,6 +155,9 @@ func (c *Config) ParseDuration(expr hcl.Expression) (time.Duration, hcl.Diagnost
 // Supports numbers (seconds), strings (Go or ISO 8601), and duration capsules.
 // Used when the expression must be evaluated against a dynamic context before conversion.
 func ParseDurationFromValue(val cty.Value) (time.Duration, error) {
+	if val.IsNull() {
+		return 0, fmt.Errorf("duration must not be null")
+	}
 	switch val.Type() {
 	case cty.Number:
 		seconds, _ := val.AsBigFloat().Float64()
