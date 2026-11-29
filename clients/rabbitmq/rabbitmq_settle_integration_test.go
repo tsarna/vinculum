@@ -67,7 +67,7 @@ func deadLetteredQueue(t *testing.T, e brokerEnv, ch *amqp.Channel) (work, sink 
 		"declare dead-letter exchange")
 
 	work = uniqueName("vinculum.test.settle")
-	_, err := ch.QueueDeclare(work, false, false, false, false, amqp.Table{
+	_, err := ch.QueueDeclare(work, true, false, false, false, amqp.Table{
 		"x-dead-letter-exchange": dlx,
 	})
 	require.NoError(t, err, "declare work queue with a dead-letter exchange")

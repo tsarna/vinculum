@@ -854,7 +854,7 @@ func TestRMQ_Phase2_BasicConsumeDotToSlash(t *testing.T) {
     queue      = %q
     subscriber = bus.main
     declare {
-      durable     = false
+      durable     = true
       auto_delete = true
     }
     binding "sensor.#" { exchange = "`+exInbound+`" }
@@ -881,7 +881,7 @@ func TestRMQ_Phase2_SubscriptionNamedHashCapture(t *testing.T) {
     queue      = %q
     subscriber = bus.main
     declare {
-      durable     = false
+      durable     = true
       auto_delete = true
     }
     binding "alerts.#" { exchange = "`+exInbound+`" }
@@ -909,7 +909,7 @@ func TestRMQ_Phase2_SubscriptionNamedWildcard(t *testing.T) {
     queue      = %q
     subscriber = bus.main
     declare {
-      durable     = false
+      durable     = true
       auto_delete = true
     }
     binding "sensor.#" { exchange = "`+exInbound+`" }
@@ -940,7 +940,7 @@ func TestRMQ_Phase2_HeadersBecomeFields(t *testing.T) {
     queue  = %q
     action = send(ctx, bus.main, "hdr/${ctx.fields.source}", ctx.msg)
     declare {
-      durable     = false
+      durable     = true
       auto_delete = true
     }
     binding "hdr.#" { exchange = "`+exInbound+`" }
@@ -970,7 +970,7 @@ func TestRMQ_Phase2_ManualNackNoRequeue(t *testing.T) {
     subscriber                    = bus.main
     default_routing_key_transform = "error"
     declare {
-      durable     = false
+      durable     = true
       auto_delete = true
     }
     binding "bad.#" { exchange = "`+exInbound+`" }
@@ -995,7 +995,7 @@ func TestRMQ_Phase2_ActionHandler(t *testing.T) {
     queue  = %q
     action = send(ctx, bus.main, "got/${ctx.topic}", ctx.msg)
     declare {
-      durable     = false
+      durable     = true
       auto_delete = true
     }
     binding "act.#" { exchange = "`+exInbound+`" }
@@ -1026,7 +1026,7 @@ func TestRMQ_Phase2_PrefetchBurstDelivery(t *testing.T) {
     prefetch   = 1
     subscriber = bus.main
     declare {
-      durable     = false
+      durable     = true
       auto_delete = true
     }
     binding "pf.#" { exchange = "`+exInbound+`" }
@@ -1060,7 +1060,7 @@ func TestRMQ_Phase3_RoundTrip(t *testing.T) {
     queue  = %q
     action = send(ctx, bus.main, "in/${ctx.topic}", ctx.msg)
     declare {
-      durable     = false
+      durable     = true
       auto_delete = true
     }
     binding "out.#" { exchange = "`+exTopic+`" }
@@ -1211,7 +1211,7 @@ func TestRMQ_Phase4_ManualNackDrainsTheQueue(t *testing.T) {
       inbound::nack(ctx, "not for me"),
     ]
     declare {
-      durable     = false
+      durable     = true
       auto_delete = true
     }
     binding "reject.#" { exchange = "`+exInbound+`" }
