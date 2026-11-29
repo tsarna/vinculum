@@ -164,7 +164,7 @@ require (
 	github.com/google/go-cmp v0.7.0 // indirect
 	github.com/heimdalr/dag v1.5.1
 	github.com/mitchellh/go-wordwrap v1.0.1 // indirect
-	github.com/tsarna/vinculum-fsm v0.9.0
+	github.com/tsarna/vinculum-fsm v0.10.0
 	github.com/zclconf/go-cty v1.20.0
 	go.uber.org/multierr v1.10.0 // indirect
 	golang.org/x/mod v0.41.0 // indirect

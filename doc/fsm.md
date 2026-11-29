@@ -650,9 +650,17 @@ termination grace period.
 
 ## Tracing
 
-If an OTLP client is configured, each transition creates a span named
-`fsm.<name>/<event>` with attributes `fsm.name`, `fsm.event`,
-`fsm.old_state`, `fsm.new_state`. Hook errors are recorded on the span.
+If an OTLP client is configured, each event that runs a hook — a guard, a
+transition's hooks, or `on_event` — gets a span named `fsm.<name>/<event>`
+with attributes `fsm.name`, `fsm.event`, `fsm.old_state`, and
+`fsm.new_state` once a transition is taken (the unchanged state when
+`on_event` runs instead). A guard runs inside the span of the transition it
+decides. `on_init` gets a span named `fsm.<name>/on_init`. An event that runs
+no hook gets no span.
+
+Each span is a new root linked to the sender's span, since the sender has
+usually finished by the time the machine handles the event. Hook errors are
+recorded on the machine's own span, never on the sender's.
 An explicit `tracing` attribute can override the auto-wired provider:
 
 ```hcl
