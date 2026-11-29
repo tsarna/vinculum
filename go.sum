@@ -275,8 +275,8 @@ github.com/tsarna/go-structdiff v0.2.1 h1:SD30U/azJB85tH9dgNu4qVOA2bPie9e1l5EvJo
 github.com/tsarna/go-structdiff v0.2.1/go.mod h1:SJHNQUzbdMbXBBNyOBzBsRotrWcX1jruIrhouLuNBgo=
 github.com/tsarna/hcl-jqfunc v0.1.5 h1:/P2YszLPHrj2qQXANGP4pJyZW6/Ptgg4xYGiM5pegA4=
 github.com/tsarna/hcl-jqfunc v0.1.5/go.mod h1:oyqHq4I+otoVwmr3B+w6GbyCHy7qhpoDGVV95AciE0k=
-github.com/tsarna/vinculum-bus v0.20.0 h1:Zo8DEdDMuz13OLmcTFsHWsYi+sjNPWFQFO8eXhm+YPs=
-github.com/tsarna/vinculum-bus v0.20.0/go.mod h1:aDWU03rnNrWcG4d/cC07NUeMEVatGD9Xt2UuEjLAjf8=
+github.com/tsarna/vinculum-bus v0.21.0 h1:+mkS4JKdJO7eqcmyopds/9k99WksEh1CqFN1wfk4SE0=
+github.com/tsarna/vinculum-bus v0.21.0/go.mod h1:EdWejdsfipBy3Q65u8KONoWsGyJnJmHGfdRKn5Iz2yw=
 github.com/tsarna/vinculum-fsm v0.9.0 h1:TYggVr7l4QfRSfB3Aa6LRt9bSetXvHD32Bn6r3jvJug=
 github.com/tsarna/vinculum-fsm v0.9.0/go.mod h1:nKqng86jeb/8qrYOBpCFEUq0JwN+rhOjZZ9IfA1YvpM=
 github.com/tsarna/vinculum-kafka v0.15.0 h1:nzPa+4oePf2u/b6//1KUY8FqMgm39uBCTXYnPaoH9y8=
@@ -285,8 +285,8 @@ github.com/tsarna/vinculum-mqtt v0.12.1 h1:iWAp0SykMFtPGXLdOWk5nW5XHIu7KHdYY8BVu
 github.com/tsarna/vinculum-mqtt v0.12.1/go.mod h1:DmGbIBUAubb1YFQ+wFkLpPN+HD3sPeJWwlZNxv0xUj4=
 github.com/tsarna/vinculum-rabbitmq v0.10.0 h1:iS0VAVul/wxf8mNirAo9lzKnrlhkXlVRUgpqMOfzCyo=
 github.com/tsarna/vinculum-rabbitmq v0.10.0/go.mod h1:TdWZPvtf8oWA2xjUKAeIevqGp6DHXXLMaKUOG2VcWZM=
-github.com/tsarna/vinculum-redis v0.9.0 h1:oxcKO3orOdxp7jWJ/0W7gC8oFxdY8u86nUxDuEEMUkw=
-github.com/tsarna/vinculum-redis v0.9.0/go.mod h1:m5CzpMF3F14JdsP3W0iGdAFgm2UrruZGXlRWMXXdFhs=
+github.com/tsarna/vinculum-redis v0.9.1 h1:tTsUcP7Df4kiPoqbY42VUUvPlI7tL3gvtDZPYu0Xde8=
+github.com/tsarna/vinculum-redis v0.9.1/go.mod h1:t3T3vF90r4GWh7ek4Yq02SFM7hUUkj9xXBC5MHj+Gwg=
 github.com/tsarna/vinculum-sns v0.3.0 h1:ZGlD0OiC6RqiemLPDkrq3EBoCSb8zaeAMz8vbjZwQy8=
 github.com/tsarna/vinculum-sns v0.3.0/go.mod h1:sumJOAQKwbBEtE9tnp/AHXDpXjsv2w+wWHkG32b+Joc=
 github.com/tsarna/vinculum-sqs v0.7.0 h1:adS6lqPFyvGVL8C7CX5FEscgPC+oD+lG8z9p96bk33k=
