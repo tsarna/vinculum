@@ -10,6 +10,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"strings"
@@ -57,65 +58,49 @@ func requireRO(t *testing.T, e brokerEnv) {
 	}
 }
 
-// closeVhostConnections closes every broker connection on the client's vhost via
+// closeUserConnections closes every broker connection of the client's user via
 // the management API, to trigger the client's reconnect path.
-func closeVhostConnections(t *testing.T, e brokerEnv) {
+//
+// It goes through the per-user endpoints, which read connection tracking rather
+// than the management plugin's deprecated metrics collection: with that
+// collection off, the general connection listing is always empty.
+func closeUserConnections(t *testing.T, e brokerEnv) {
 	t.Helper()
 	if e.mgmtURL == "" {
 		t.Skip("RABBITMQ_MGMT_URL not set; skipping reconnect test")
 	}
-	wantVhost := e.vhostSeg()
-	if wantVhost == "" {
-		wantVhost = "/"
-	}
-	base := strings.TrimRight(e.mgmtURL, "/")
+	endpoint := strings.TrimRight(e.mgmtURL, "/") + "/api/connections/username/" + url.PathEscape(e.user)
 	httpc := &http.Client{Timeout: 10 * time.Second}
-
-	// RabbitMQ's management stats are eventually consistent, so a just-opened
-	// connection may not be listed for a couple of seconds. Poll until we find
-	// and close at least one matching connection.
-	deadline := time.Now().Add(20 * time.Second)
-	for {
-		req, err := http.NewRequest(http.MethodGet, base+"/api/connections", nil)
+	do := func(method string) (int, []byte) {
+		req, err := http.NewRequest(method, endpoint, nil)
 		require.NoError(t, err)
 		req.SetBasicAuth(e.mgmtUser, e.mgmtPass)
 		resp, err := httpc.Do(req)
-		require.NoError(t, err, "list connections")
-		require.Equal(t, http.StatusOK, resp.StatusCode, "list connections status")
-		var conns []struct {
-			Name  string `json:"name"`
-			Vhost string `json:"vhost"`
-			User  string `json:"user"`
-		}
-		require.NoError(t, json.NewDecoder(resp.Body).Decode(&conns))
-		resp.Body.Close()
-
-		vhostsSeen := map[string]int{}
-		closed := 0
-		for _, cn := range conns {
-			vhostsSeen[cn.Vhost]++
-			// Match on vhost, or our client user on any vhost (covers brokers that
-			// report the vhost differently than the URL path).
-			if cn.Vhost != wantVhost && cn.User != e.user {
-				continue
-			}
-			dreq, err := http.NewRequest(http.MethodDelete, base+"/api/connections/"+url.PathEscape(cn.Name), nil)
-			require.NoError(t, err)
-			dreq.SetBasicAuth(e.mgmtUser, e.mgmtPass)
-			dresp, err := httpc.Do(dreq)
-			require.NoError(t, err, "delete connection %s", cn.Name)
-			dresp.Body.Close()
-			closed++
-		}
-		if closed > 0 {
-			return
-		}
-		if time.Now().After(deadline) {
-			t.Fatalf("no connection to close (wanted vhost %q or user %q); total=%d vhosts seen=%v",
-				wantVhost, e.user, len(conns), vhostsSeen)
-		}
-		time.Sleep(1 * time.Second)
+		require.NoError(t, err, "%s %s", method, endpoint)
+		defer resp.Body.Close()
+		body, _ := io.ReadAll(resp.Body)
+		return resp.StatusCode, body
 	}
+
+	// Waits for the client's connection to be listed first: closing a user's
+	// connections when it has none succeeds and closes nothing.
+	var names []string
+	require.Eventually(t, func() bool {
+		status, body := do(http.MethodGet)
+		require.Equal(t, http.StatusOK, status, "list connections of %q: %s", e.user, body)
+		var conns []struct {
+			Name string `json:"name"`
+		}
+		require.NoError(t, json.Unmarshal(body, &conns))
+		names = names[:0]
+		for _, cn := range conns {
+			names = append(names, cn.Name)
+		}
+		return len(names) > 0
+	}, 20*time.Second, 100*time.Millisecond, "no connection of user %q to close", e.user)
+
+	status, body := do(http.MethodDelete)
+	require.Equal(t, http.StatusNoContent, status, "close connections %q of %q: %s", names, e.user, body)
 }
 
 // ─── Phase 4 — TLS (server-trust only; no mTLS) ──────────────────────────────
@@ -225,7 +210,7 @@ func TestRMQ_Phase5_ReconnectAfterConnectionClose(t *testing.T) {
 	first := sub.await(t, 5*time.Second)
 	require.Equal(t, "lifecycle/connected", first.topic)
 
-	closeVhostConnections(t, e)
+	closeUserConnections(t, e)
 
 	// on_disconnect fires before the reconnect; on_connect fires after. Collect
 	// until we've seen both (order-tolerant to avoid races on event delivery).
