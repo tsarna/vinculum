@@ -39,7 +39,7 @@ require (
 	github.com/tsarna/go-structdiff v0.2.1
 	github.com/tsarna/hcl-jqfunc v0.1.5
 	github.com/tsarna/vinculum-bus v0.21.0
-	github.com/tsarna/vinculum-kafka v0.15.0
+	github.com/tsarna/vinculum-kafka v0.15.1
 	github.com/tsarna/vinculum-mqtt v0.12.1
 	github.com/tsarna/vinculum-rabbitmq v0.10.0
 	github.com/tsarna/vinculum-redis v0.9.1
