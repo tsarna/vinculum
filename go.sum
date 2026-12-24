@@ -303,8 +303,8 @@ github.com/twmb/franz-go/pkg/kfake v0.0.0-20261221233615-69d417b2f03a h1:faMHuS1
 github.com/twmb/franz-go/pkg/kfake v0.0.0-20261221233615-69d417b2f03a/go.mod h1:KOVRAtN5uFAvKcwx6VHAWsdGHJ4XO3RxW6iii9Q/HY8=
 github.com/twmb/franz-go/pkg/kmsg v1.15.2 h1:uqpiNaTc2xbXNPXu1xFrOuUkQKwkwRmy43lOQINpqk0=
 github.com/twmb/franz-go/pkg/kmsg v1.15.2/go.mod h1:sGkGxKexpRLBThFHJLjjywcyfkK09qB/g+X+wFWZQ/A=
-github.com/twmb/franz-go/plugin/kotel v1.7.1 h1:bVJ/qai5rNIkAxMX+Em2fsMOe1v6n12N9c9Rm6upv0E=
-github.com/twmb/franz-go/plugin/kotel v1.7.1/go.mod h1:Cq5tsiazIWro0y/SNpYEwoVW0C6KK1dIYyhccDXV9bs=
+github.com/twmb/franz-go/plugin/kotel v1.8.0 h1:aZeZVMb9p4OwMpoG1pxvnyIz1W9Us9N6B3xNcgEbYJQ=
+github.com/twmb/franz-go/plugin/kotel v1.8.0/go.mod h1:15lc+yuKRVxvakEAxnjD3Maecg/XdOmiuWaLTIDNrqI=
 github.com/valyala/fastjson v1.6.10 h1:/yjJg8jaVQdYR3arGxPE2X5z89xrlhS0eGXdv+ADTh4=
 github.com/valyala/fastjson v1.6.10/go.mod h1:e6FubmQouUNP73jtMLmcbxS6ydWIpOfhz34TSfO3JaE=
 github.com/xanzy/ssh-agent v0.3.3 h1:+/15pJfg/RsTxqYcX6fHqOXZwwMP+2VyYWJeWM2qQFM=
