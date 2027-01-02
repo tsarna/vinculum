@@ -21,7 +21,7 @@ require (
 	github.com/itchyny/gojq v0.12.21
 	github.com/jackc/pgx/v5 v5.14.1
 	github.com/jmoiron/sqlx v1.4.0
-	github.com/lestrrat-go/httprc/v3 v3.0.7
+	github.com/lestrrat-go/httprc/v3 v3.1.0
 	github.com/lestrrat-go/jwx/v3 v3.5.2
 	github.com/mattn/go-sqlite3 v1.14.55
 	github.com/modelcontextprotocol/go-sdk v1.9.1
